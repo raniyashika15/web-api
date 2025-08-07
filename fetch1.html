@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GitHub Repo Fetcher</title>
+  <style>
+    body {
+      background: #181818;
+      color: #fff;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      background: #23233a;
+      border-radius: 14px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+      padding: 36px 32px 32px 32px;
+      min-width: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    input[type="text"] {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #444;
+      font-size: 1.1rem;
+      background: #181818;
+      color: #fff;
+      outline: none;
+      min-width: 180px;
+    }
+    button[type="submit"] {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      padding: 8px 18px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button[type="submit"]:hover {
+      background: #0056b3;
+    }
+    ul.repo-list {
+      list-style: none;
+      padding: 0;
+      width: 100%;
+      margin: 0;
+    }
+    ul.repo-list li {
+      background: #282845;
+      border-radius: 4px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 1.08rem;
+      transition: background 0.2s;
+    }
+    ul.repo-list li a {
+      color: #61dafb;
+      text-decoration: none;
+      word-break: break-all;
+    }
+    ul.repo-list li a:hover {
+      text-decoration: underline;
+    }
+    .error {
+      color: #ff5252;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <form id="githubForm">
+      <input type="text" id="username" placeholder="Github username..." required>
+      <button type="submit">Fetch Repos</button>
+    </form>
+    <div id="errorMsg" class="error"></div>
+    <ul class="repo-list" id="repoList"></ul>
+  </div>
+  <script>
+    const githubForm = document.getElementById('githubForm');
+    const usernameInput = document.getElementById('username');
+    const repoList = document.getElementById('repoList');
+    const errorMsg = document.getElementById('errorMsg');
+
+    githubForm.onsubmit = function(e) {
+      e.preventDefault();
+      repoList.innerHTML = '';
+      errorMsg.textContent = '';
+      const username = usernameInput.value.trim();
+      if (!username) return;
+      fetch('https://api.github.com/users/' + username + '/repos')
+        .then(res => {
+          if (!res.ok) throw new Error('User not found or API error');
+          return res.json();
+        })
+        .then(data => {
+          if (!Array.isArray(data) || data.length === 0) {
+            errorMsg.textContent = 'No repositories found.';
+            return;
+          }
+          data.forEach(repo => {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = repo.html_url;
+            a.textContent = repo.name;
+            a.target = '_blank';
+            li.appendChild(a);
+            repoList.appendChild(li);
+          });
+        })
+        .catch(err => {
+          errorMsg.textContent = err.message;
+        });
+    };
+  </script>
+</body>
+</html>
